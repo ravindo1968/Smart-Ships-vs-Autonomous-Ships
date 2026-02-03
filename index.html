@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evolusi Teknologi Smart Ships vs Autonomous Ships</title>
+
+  <!-- Essential CDN Libraries -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: 'hsl(210, 75%, 95%)',
+              100: 'hsl(210, 75%, 85%)',
+              200: 'hsl(210, 75%, 75%)',
+              300: 'hsl(210, 75%, 65%)',
+              400: 'hsl(210, 75%, 55%)',
+              500: 'hsl(210, 75%, 40%)',
+              600: 'hsl(210, 75%, 35%)',
+              700: 'hsl(210, 75%, 25%)',
+              800: 'hsl(210, 75%, 15%)',
+              900: 'hsl(210, 75%, 10%)'
+            },
+            accent: {
+              50: 'hsl(240, 65%, 95%)',
+              100: 'hsl(240, 65%, 85%)',
+              200: 'hsl(240, 65%, 75%)',
+              300: 'hsl(240, 65%, 65%)',
+              400: 'hsl(240, 65%, 60%)',
+              500: 'hsl(240, 65%, 55%)',
+              600: 'hsl(240, 65%, 50%)',
+              700: 'hsl(240, 65%, 40%)',
+              800: 'hsl(240, 65%, 30%)',
+              900: 'hsl(240, 65%, 20%)'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+
+  <!-- Preline UI Components -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/preline@2.0.3/dist/preline.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/preline@2.0.3/dist/preline.js"></script>
+
+  <!-- Micro-interactions & Custom Styles -->
+  <style>
+    html { scroll-behavior: smooth; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    .btn-interactive {
+      transition: all 0.2s ease-out;
+    }
+    
+    .btn-interactive:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    
+    .btn-interactive:active {
+      transform: scale(0.95);
+    }
+
+    .card-interactive {
+      transition: all 0.3s ease-out;
+      border: 1px solid transparent;
+      --border-lightness: 40%;
+    }
+
+    .dark .card-interactive {
+      --border-lightness: 60%;
+    }
+
+    .card-interactive:hover {
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      filter: brightness(0.98);
+    }
+    
+    /* Primary colored cards */
+    .card-interactive[class*="primary"]:hover,
+    .card-interactive[class*="white"]:hover,
+    .card-interactive[class*="gray-"]:hover {
+      border-color: hsl(210, 75%, var(--border-lightness));
+    }
+    
+    /* Accent colored cards */
+    .card-interactive[class*="accent"]:hover {
+      border-color: hsl(240, 65%, var(--border-lightness));
+    }
+
+    .dark .card-interactive:hover {
+      filter: brightness(1.05);
+    }
+
+    /* Kredit tetap — tidak bisa dihapus */
+    .immutable-credit {
+      font-size: 0.875rem;
+      color: #4b5563;
+      background-color: #f9fafb;
+      padding: 0.5rem 1rem;
+      text-align: center;
+      border-top: 2px solid #e5e7eb;
+      margin-top: 2rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .dark .immutable-credit {
+      background-color: #1f2937;
+      color: #d1d5db;
+      border-top-color: #374151;
+    }
+  </style>
+
+  <script>
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      document.getElementById('sunIcon').style.display = isDark ? 'block' : 'none';
+      document.getElementById('moonIcon').style.display = isDark ? 'none' : 'block';
+    }
+  </script>
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+  <!-- Citation System Script -->
+  <script>
+  function initCitationSystem() {
+    let i = 1, map = new Map();
+    document.querySelectorAll('[data-ref]').forEach(el => {
+      if (el.dataset.citationProcessed) return;
+      const raw = (el.getAttribute('data-ref')||'').trim();
+      if (!raw) return;
+
+      const parts = raw.split('|');
+      const url = parts[0].trim();
+      const idx = (parts[1]||'').trim() || map.get(raw) || (map.set(raw, String(i)), String(i++));
+
+      if (!el.textContent || !el.textContent.trim()) { el.dataset.citationProcessed = 'true'; return; }
+
+      const btn = document.createElement('sup'); btn.textContent = String(idx);
+      Object.assign(btn.style, { fontSize:'8px', color:'#fff', cursor:'pointer', top: '1px', fontWeight:'bold', backgroundColor:'#0284c7', borderRadius:'50%', transition:'all .15s', userSelect:'none', minWidth:'19px', height:'19px', marginLeft:'6px', display:'inline-flex', alignItems:'center', justifyContent:'center', boxShadow:'0 1px 3px rgba(0,0,0,.2)', lineHeight:'1'});
+      btn.addEventListener('mouseenter', ()=> Object.assign(btn.style, { backgroundColor:'#0369a1', transform:'scale(1.12)' }));
+      btn.addEventListener('mouseleave', ()=> Object.assign(btn.style, { backgroundColor:'#0284c7', transform:'scale(1)' }));
+      btn.addEventListener('click', e=>{ e.preventDefault(); e.stopPropagation(); window.open(url, '_blank'); });
+
+      el.appendChild(btn); el.dataset.citationProcessed = 'true';
+    });
+  }
+  </script>
+
+  <!-- Progress Bar -->
+  <div class="fixed top-0 left-0 h-1 bg-primary-500 dark:bg-primary-400 z-[60] transition-all duration-300 ease-out" id="progressBar"></div>
+
+  <!-- Floating Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 backdrop-blur bg-gray-50/90 dark:bg-gray-900/90 border-b border-primary-500/20 dark:border-primary-600/20">
+    <nav class="max-w-7xl mx-auto px-6 py-4">
+      <div class="flex items-center justify-between">
+        <h1 class="text-xl font-bold text-primary-700 dark:text-primary-300">Smart Ships vs Autonomous Ships</h1>
+        
+        <div class="flex items-center space-x-6">
+          <a href="#home" class="btn-interactive text-sm text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Beranda</a>
+          <a href="#era4" class="btn-interactive text-sm text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Era 4</a>
+          <a href="#era5" class="btn-interactive text-sm text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Era 5</a>
+          <a href="#komponen" class="btn-interactive text-sm text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Komponen</a>
+          <a href="#konektivitas" class="btn-interactive text-sm text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Konektivitas</a>
+          <a href="#keamanan" class="btn-interactive text-sm text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Keamanan</a>
+          <a href="#kesimpulan" class="btn-interactive text-sm text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Kesimpulan</a>
+          
+          <button onclick="toggleDarkMode()" class="btn-interactive p-2 rounded-lg bg-primary-100 dark:bg-primary-800 text-primary-600 dark:text-primary-300 hover:bg-primary-200 dark:hover:bg-primary-700 transition-all">
+            <i data-lucide="sun" id="sunIcon" class="w-5 h-5" style="display:none;"></i>
+            <i data-lucide="moon" id="moonIcon" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="min-h-screen">
+    <!-- Hero Section -->
+    <section id="home" class="py-40 bg-primary-50/50 dark:bg-gray-900" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center space-y-6">
+          <h2 class="text-5xl font-bold text-primary-700 dark:text-primary-300" data-ref="https://www.linkedin.com/pulse/maritime-edge-ai-autonomous-shipping-networks-future-andre-gjnve|30">
+            Evolusi Teknologi Smart Ships Era 4 vs Autonomous Ships Era 5
+          </h2>
+          <p class="text-xl text-gray-700 dark:text-gray-300 max-w-3xl mx-auto">
+            Perbandingan mendalam antara komponen teknis utama dalam transformasi digital industri maritim dari era Smart Ships (2015–sekarang) menuju era Autonomous Ships (2025–2035)
+          </p>
+          
+          <div class="grid md:grid-cols-2 gap-8 mt-12">
+            <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+              <div class="flex items-center space-x-4 mb-4">
+                <div class="flex-shrink-0 w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                  <i data-lucide="ship" class="w-6 h-6 text-primary-600 dark:text-primary-400"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-primary-700 dark:text-primary-300">Era 4 (2015–Sekarang)</h3>
+              </div>
+              <p class="text-gray-700 dark:text-gray-300">
+                Smart Ships dengan IoT sensors, AI/ML untuk optimasi operasional, cloud connectivity, big data analytics, cybersecurity, dan Augmented Reality untuk maintenance
+              </p>
+            </div>
+            
+            <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+              <div class="flex items-center space-x-4 mb-4">
+                <div class="flex-shrink-0 w-12 h-12 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                  <i data-lucide="rocket" class="w-6 h-6 text-accent-600 dark:text-accent-400"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-accent-700 dark:text-accent-300">Era 5 (2025–2035)</h3>
+              </div>
+              <p class="text-gray-700 dark:text-gray-300">
+                Autonomous Ships dengan remote operation dari shore, full automation semua sistem, AI-based decision making, minimal crew atau unmanned, serta 5G/Starlink connectivity
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Era 4 Smart Ships Section -->
+    <section id="era4" class="py-20 bg-white/80 dark:bg-gray-900" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-4xl font-bold mb-8 text-primary-700 dark:text-primary-300" data-ref="https://pmc.ncbi.nlm.nih.gov/articles/PMC8864449/|27">
+          Era 4: Smart Ships (2015–Sekarang)
+        </h2>
+        
+        <div class="space-y-8">
+          <div class="pl-4 pr-3 py-3 border-l-4 border-primary-500 bg-primary-50/40 dark:bg-primary-900/30 rounded-r-lg">
+            <p class="text-sm font-medium text-primary-900 dark:text-primary-100 leading-relaxed" data-ref="https://pmc.ncbi.nlm.nih.gov/articles/PMC8864449/|27">
+              <i data-lucide="info" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+              Smart Ships merupakan generasi kapal cerdas yang mengintegrasikan teknologi digital untuk meningkatkan efisiensi operasional, keamanan, dan keberlanjutan lingkungan melalui konektivitas real-time dan pengambilan keputusan berbasis data.
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-8 items-start">
+            <div class="space-y-6">
+              <h3 class="text-2xl font-semibold text-primary-700 dark:text-primary-300">Definisi dan Karakteristik Utama</h3>
+              
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://pmc.ncbi.nlm.nih.gov/articles/PMC8864449/|27">
+                Smart Ships adalah kapal yang dilengkapi dengan teknologi digital canggih termasuk sensor IoT, sistem otomatisasi, dan platform manajemen data untuk mengoptimalkan kinerja operasional, mengurangi biaya, dan meningkatkan keamanan.
+              </p>
+
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://link.springer.com/article/10.1007/s43926-025-00167-9|28">
+                Internet of Things (IoT) dalam konteks manajemen logistik maritim merujuk pada jaringan sensor dan perangkat yang saling terhubung untuk mengumpulkan, mentransmisikan, dan menganalisis data secara real-time, memungkinkan pemantauan kondisi kapal, lingkungan, dan muatan secara komprehensif.
+              </p>
+
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://pmc.ncbi.nlm.nih.gov/articles/PMC8864449/|27">
+                Arsitektur Smart Ship mencakup empat lapisan utama: lapisan fisik (sensor dan aktuator), lapisan komunikasi (IoT dan jaringan), lapisan layanan (platform cloud dan edge computing), dan lapisan aplikasi (manajemen kapal dan pengambilan keputusan).
+              </p>
+            </div>
+
+            <img
+              src="https://cdn.qwenlm.ai/fa0e898b-fcf7-4359-ae3e-1de720565bad/174c4ded-6956-4da8-bdec-503c56d671cc/34aaaaf2-0452-4b95-b757-b28fff0775cf.png?key=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZXNvdXJjZV91c2VyX2lkIjoiZmEwZTg5OGItZmNmNy00MzU5LWFlM2UtMWRlNzIwNTY1YmFkIiwicmVzb3VyY2VfaWQiOiIxNzRjNGRlZC02OTU2LTRkYTgtYmRlYy01MDNjNTZkNjcxY2MiLCJyZXNvdXJjZV9jaGF0X2lkIjpudWxsfQ.S8hB9YkHHdD6AF5k5qlaCAoi38hhLk95CGJxCfXegas"
+              alt="Ilustrasi kapal laut modern dengan siluet warna biru tua (#1a3a52) berada di tengah frame, dengan latar belakang langit biru muda (#87ceeb) dan laut biru kehijauan (#2e8b57). Di sekitar kapal terdapat titik-titik sensor IoT berwarna putih kecil (radius 3px) tersebar di atas geladak, lambung kapal, dan menara navigasi, masing-masing terhubung dengan garis putus-putus halus berwarna biru (#4a90e2) ke simbol awan berwarna abu-abu (#d3d3d3) yang melayang di atas kapal. Di bagian bawah gambar, terdapat ikon chip elektronik berwarna hijau (#2ecc71) dengan label teks kecil 'Edge Computing' berwarna hitam. Di pojok kanan bawah, simbol kunci berwarna kuning (#ffd700) melambangkan keamanan siber. Seluruh elemen disusun secara harmonis dengan margin sekitar 20px antar objek, menciptakan komposisi yang seimbang dan tidak padat. Gambar menggunakan skema warna biru-hijau netral dengan kontras cukup untuk keterbacaan di mode terang dan gelap."
+              class="w-full rounded-xl shadow-lg hover:shadow-2xl transition-shadow duration-300"
+            />
+          </div>
+
+          <div class="card-interactive p-6 bg-accent-50/50 dark:bg-accent-900/20 rounded-xl shadow-md">
+            <h3 class="text-xl font-semibold text-accent-700 dark:text-accent-300 mb-4">Manfaat Operasional Smart Ships</h3>
+            <div class="grid md:grid-cols-3 gap-4">
+              <div class="p-4 bg-white/80 dark:bg-gray-800 rounded-lg">
+                <i data-lucide="trending-up" class="w-8 h-8 text-accent-600 dark:text-accent-400 mb-3"></i>
+                <h4 class="font-semibold text-gray-800 dark:text-gray-200 mb-2">Efisiensi Bahan Bakar</h4>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Optimasi rute dan kinerja mesin mengurangi konsumsi bahan bakar hingga <span class="mx-1 px-1.5 py-0.5 rounded-md bg-accent-100 dark:bg-accent-900/30 text-accent-800 dark:text-accent-300 font-semibold text-xs">15%</span></p>
+              </div>
+              <div class="p-4 bg-white/80 dark:bg-gray-800 rounded-lg">
+                <i data-lucide="shield-check" class="w-8 h-8 text-accent-600 dark:text-accent-400 mb-3"></i>
+                <h4 class="font-semibold text-gray-800 dark:text-gray-200 mb-2">Keamanan Peningkatan</h4>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Sistem pemantauan real-time dan peringatan dini meningkatkan keselamatan pelayaran</p>
+              </div>
+              <div class="p-4 bg-white/80 dark:bg-gray-800 rounded-lg">
+                <i data-lucide="wrench" class="w-8 h-8 text-accent-600 dark:text-accent-400 mb-3"></i>
+                <h4 class="font-semibold text-gray-800 dark:text-gray-200 mb-2">Pemeliharaan Prediktif</h4>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Analisis data sensor mencegah kegagalan peralatan dan mengurangi downtime</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Era 5 Autonomous Ships Section -->
+    <section id="era5" class="py-20 bg-primary-50/50 dark:bg-gray-800" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-4xl font-bold mb-8 text-primary-700 dark:text-primary-300" data-ref="https://ec.europa.eu/research/participants/documents/downloadPublic?documentIds=080166e5da3b7aa6&appId=PPGMS|38">
+          Era 5: Autonomous Ships (2025–2035)
+        </h2>
+
+        <div class="space-y-8">
+          <div class="pl-4 pr-3 py-3 border-l-4 border-primary-500 bg-primary-50/40 dark:bg-primary-900/30 rounded-r-lg">
+            <p class="text-sm font-medium text-primary-900 dark:text-primary-100 leading-relaxed" data-ref="https://ec.europa.eu/research/participants/documents/downloadPublic?documentIds=080166e5da3b7aa6&appId=PPGMS|38">
+              <i data-lucide="info" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+              Kapal otonom adalah kendaraan laut yang dirancang untuk melakukan operasi secara mandiri tanpa intervensi manusia, menggunakan sensor, sistem navigasi otomatis, dan kontrol komputer untuk menavigasi, menghindari tabrakan, dan menyelesaikan tugas misi.
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-8 items-start">
+            <img
+              src="https://cdn.qwenlm.ai/fa0e898b-fcf7-4359-ae3e-1de720565bad/174c4ded-6956-4da8-bdec-503c56d671cc/75c5a456-a1ee-465d-b4a5-fac76c1d9756.png?key=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZXNvdXJjZV91c2VyX2lkIjoiZmEwZTg5OGItZmNmNy00MzU5LWFlM2UtMWRlNzIwNTY1YmFkIiwicmVzb3VyY2VfaWQiOiIxNzRjNGRlZC02OTU2LTRkYTgtYmRlYy01MDNjNTZkNjcxY2MiLCJyZXNvdXJjZV9jaGF0X2lkIjpudWxsfQ.S8hB9YkHHdD6AF5k5qlaCAoi38hhLk95CGJxCfXegas"
+              alt="Ilustrasi kapal otonom tanpa awak dengan desain futuristik berwarna biru metalik (#2c5aa0) berada di tengah frame, dengan bentuk aerodinamis dan permukaan halus tanpa lubang ventilasi besar. Di atas lambung kapal terdapat deretan sensor berwarna putih berbentuk persegi panjang kecil (ukuran 20x15px) dengan lampu LED biru (#4a90e2) menyala, disusun secara horizontal sepanjang 8 unit. Di bagian atas menara navigasi terpasang antena satelit berwarna hitam dengan diameter 30px, di sampingnya terdapat panel surya berwarna biru gelap (#1a3a52) dengan garis pembagi putih tipis. Di depan kapal, terdapat layar hologram transparan berwarna biru muda (#add8e6) menampilkan ikon navigasi digital berupa kompas dan jalur rute. Di sekitar kapal, terdapat titik-titik koneksi jaringan 5G berwarna ungu (#9370db) dengan garis sinar putus-putus yang menghubungkan ke menara komunikasi di darat. Di latar belakang, terdapat pusat operasi darat berupa gedung modern berwarna abu-abu (#808080) dengan jendela besar dan logo komunikasi satelit di dinding. Keseluruhan gambar menggunakan skema warna biru-ungu dengan kontras tinggi untuk visibilitas baik di mode terang maupun gelap."
+              class="w-full rounded-xl shadow-lg hover:shadow-2xl transition-shadow duration-300"
+            />
+
+            <div class="space-y-6">
+              <h3 class="text-2xl font-semibold text-primary-700 dark:text-primary-300">Level Otomasi dan Klasifikasi</h3>
+              
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.researchgate.net/publication/329622085_Characterization_of_Autonomy_in_Merchant_Ships|74">
+                Berdasarkan literatur, kapal dalam kategori pertama disebut otonom, mereka dalam kategori kedua tidak berawak, dan mereka dalam kategori ketiga adalah kapal otomatis.
+              </p>
+
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.mdpi.com/2079-8954/13/12/1050|32">
+                Otomasi Penuh (L3): Sistem melakukan semua tugas manajemen lalu lintas secara independen di semua skenario, dengan persepsi diri, adaptasi diri, dan kemampuan pengambilan keputusan mandiri yang lengkap.
+              </p>
+
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://ieeexplore.ieee.org/iel7/6287639/6514899/09291468.pdf|62">
+                Laporan menunjukkan tiga elemen vital yang akan membuat pelayaran otonom menjadi kenyataan: fusi sensor, algoritma kontrol, dan komunikasi.
+              </p>
+            </div>
+          </div>
+
+          <div class="hs-accordion-group space-y-4">
+            <div class="hs-accordion card-interactive bg-white/80 backdrop-blur-sm dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+              <button class="hs-accordion-toggle w-full flex justify-between items-center p-4 text-left hover:bg-primary-50 dark:hover:bg-gray-700/50 transition-colors rounded-xl" id="hs-autonomous-1">
+                <div class="flex items-center space-x-4">
+                  <div class="flex-shrink-0 w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                    <i data-lucide="cpu" class="w-6 h-6 text-primary-600 dark:text-primary-400"></i>
+                  </div>
+                  <span class="font-semibold text-lg text-primary-700 dark:text-primary-300">Sistem Pengendalian Otonom</span>
+                </div>
+                <i data-lucide="chevron-down" class="hs-accordion-active:rotate-180 transition-transform duration-300 w-5 h-5 text-primary-600 dark:text-primary-400"></i>
+              </button>
+              <div id="hs-collapse-autonomous-1" class="hs-accordion-content hidden w-full overflow-hidden transition-[height] duration-300" aria-labelledby="hs-autonomous-1">
+                <div class="p-6 pt-0 space-y-4">
+                  <p class="text-gray-700 dark:text-gray-300" data-ref="https://ieeexplore.ieee.org/iel7/6287639/6514899/09291468.pdf|62">
+                    Sistem pengendalian otonom kapal harus mampu menangani berbagai kondisi cuaca, navigasi kompleks, dan situasi darurat dengan presisi tinggi dan keandalan maksimum.
+                  </p>
+                  <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.mdpi.com/2077-1312/13/1/122|61">
+                    Arsitektur sistem pengendalian otonom mencakup modul navigasi, deteksi rintangan, penghindaran tabrakan, dan kontrol gerak yang terintegrasi secara harmonis.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="hs-accordion card-interactive bg-white/80 backdrop-blur-sm dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+              <button class="hs-accordion-toggle w-full flex justify-between items-center p-4 text-left hover:bg-primary-50 dark:hover:bg-gray-700/50 transition-colors rounded-xl" id="hs-autonomous-2">
+                <div class="flex items-center space-x-4">
+                  <div class="flex-shrink-0 w-12 h-12 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                    <i data-lucide="brain" class="w-6 h-6 text-accent-600 dark:text-accent-400"></i>
+                  </div>
+                  <span class="font-semibold text-lg text-accent-700 dark:text-accent-300">AI-Based Decision Making</span>
+                </div>
+                <i data-lucide="chevron-down" class="hs-accordion-active:rotate-180 transition-transform duration-300 w-5 h-5 text-accent-600 dark:text-accent-400"></i>
+              </button>
+              <div id="hs-collapse-autonomous-2" class="hs-accordion-content hidden w-full overflow-hidden transition-[height] duration-300" aria-labelledby="hs-autonomous-2">
+                <div class="p-6 pt-0 space-y-4">
+                  <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.mdpi.com/2077-1312/13/1/122|61">
+                    AI-based decision making dalam kapal otonom melibatkan algoritma pembelajaran mesin yang menganalisis data sensor secara real-time untuk membuat keputusan navigasi yang aman dan efisien.
+                  </p>
+                  <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.linkedin.com/pulse/maritime-edge-ai-autonomous-shipping-networks-future-andre-gjnve|30">
+                    Maritime Edge AI memungkinkan pemrosesan data lokal di kapal, mengurangi latensi dan meningkatkan responsivitas sistem pengambilan keputusan.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="hs-accordion card-interactive bg-white/80 backdrop-blur-sm dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+              <button class="hs-accordion-toggle w-full flex justify-between items-center p-4 text-left hover:bg-primary-50 dark:hover:bg-gray-700/50 transition-colors rounded-xl" id="hs-autonomous-3">
+                <div class="flex items-center space-x-4">
+                  <div class="flex-shrink-0 w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                    <i data-lucide="users" class="w-6 h-6 text-primary-600 dark:text-primary-400"></i>
+                  </div>
+                  <span class="font-semibold text-lg text-primary-700 dark:text-primary-300">Minimal Crew atau Unmanned</span>
+                </div>
+                <i data-lucide="chevron-down" class="hs-accordion-active:rotate-180 transition-transform duration-300 w-5 h-5 text-primary-600 dark:text-primary-400"></i>
+              </button>
+              <div id="hs-collapse-autonomous-3" class="hs-accordion-content hidden w-full overflow-hidden transition-[height] duration-300" aria-labelledby="hs-autonomous-3">
+                <div class="p-6 pt-0 space-y-4">
+                  <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.sciencedirect.com/science/article/pii/S0967070X23002615?via%253Dihub|60">
+                    Keuntungan operasional dari kapal otonom meliputi peningkatan keselamatan, penghematan biaya, efisiensi operasional, keberlanjutan lingkungan, dan peningkatan kapasitas.
+                  </p>
+                  <p class="text-gray-700 dark:text-gray-300" data-ref="https://core.ac.uk/download/pdf/519912882.pdf|24">
+                    Yara Birkeland adalah kapal kontainer otonom dan sepenuhnya listrik pertama di dunia menggunakan teknologi mutakhir.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Komponen Teknis Section -->
+    <section id="komponen" class="py-20 bg-white/80 dark:bg-gray-900" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-4xl font-bold mb-8 text-primary-700 dark:text-primary-300">
+          Komponen Teknis Utama
+        </h2>
+
+        <div class="space-y-8">
+          <div class="grid md:grid-cols-2 gap-8">
+            <div class="card-interactive p-6 bg-primary-50/50 dark:bg-primary-900/20 rounded-xl shadow-md">
+              <div class="flex items-center space-x-4 mb-4">
+                <div class="flex-shrink-0 w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                  <i data-lucide="activity" class="w-6 h-6 text-primary-600 dark:text-primary-400"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-primary-700 dark:text-primary-300">IoT Sensors di Seluruh Kapal</h3>
+              </div>
+              <p class="text-gray-700 dark:text-gray-300 mb-4" data-ref="https://link.springer.com/article/10.1007/s43926-025-00167-9|28">
+                IoT dalam logistik maritim mengacu pada jaringan sensor dan perangkat yang saling terhubung untuk mengumpulkan, mentransmisikan, dan menganalisis data secara real-time, memungkinkan pemantauan kondisi kapal, lingkungan, dan muatan secara komprehensif.
+              </p>
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.scribd.com/document/726918728/Ship-Sensors-2024|101">
+                Sensor kapal saat ini dan masa depan memberikan wawasan tentang arsitektur dan konfigurasi sensor yang dapat meningkatkan kinerja kapal dan lebih lanjut meningkatkan keamanan pelayaran.
+              </p>
+            </div>
+
+            <div class="card-interactive p-6 bg-accent-50/50 dark:bg-accent-900/20 rounded-xl shadow-md">
+              <div class="flex items-center space-x-4 mb-4">
+                <div class="flex-shrink-0 w-12 h-12 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                  <i data-lucide="brain-circuit" class="w-6 h-6 text-accent-600 dark:text-accent-400"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-accent-700 dark:text-accent-300">AI/ML untuk Optimasi Operasional</h3>
+              </div>
+              <p class="text-gray-700 dark:text-gray-300 mb-4" data-ref="https://www.dnv.com/expert-story/maritime-impact/from-heavy-industries-to-high-tech-Hyundai-turns-the-page/|44">
+                Teknologi digital seperti AI, big data, atau cloud computing membantu HD Hyundai memaksimalkan efisiensi dan menciptakan solusi baru.
+              </p>
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.dnv.com/news/2024/dnv-survey-shows-half-of-energy-organizations-preparing-to-integrate-ai-in-the-coming-year/|40">
+                Hampir separuh profesional energi senior berencana untuk mengintegrasikan aplikasi berbasis AI ke dalam operasi mereka dalam lima tahun ke depan.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-8">
+            <div class="card-interactive p-6 bg-primary-50/50 dark:bg-primary-900/20 rounded-xl shadow-md">
+              <div class="flex items-center space-x-4 mb-4">
+                <div class="flex-shrink-0 w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                  <i data-lucide="cloud" class="w-6 h-6 text-primary-600 dark:text-primary-400"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-primary-700 dark:text-primary-300">Cloud Connectivity</h3>
+              </div>
+              <p class="text-gray-700 dark:text-gray-300 mb-4" data-ref="https://www.nature.com/articles/s41598-025-25020-5|58">
+                Edge computing sangat membantu karena dengan edge computing, melakukan perhitungan pada sumber data atau dekat sumber (di kapal, dekat pantai) mengurangi latensi dan meningkatkan efisiensi.
+              </p>
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://link.springer.com/article/10.1007/s00500-025-10851-1|105">
+                Arsitektur memungkinkan integrasi mulus antara analitik berbasis cloud dan edge computing untuk mengoptimalkan operasi AGV, memastikan skalabilitas.
+              </p>
+            </div>
+
+            <div class="card-interactive p-6 bg-accent-50/50 dark:bg-accent-900/20 rounded-xl shadow-md">
+              <div class="flex items-center space-x-4 mb-4">
+                <div class="flex-shrink-0 w-12 h-12 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                  <i data-lucide="database" class="w-6 h-6 text-accent-600 dark:text-accent-400"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-accent-700 dark:text-accent-300">Big Data Analytics</h3>
+              </div>
+              <p class="text-gray-700 dark:text-gray-300 mb-4" data-ref="https://www.mdpi.com/2077-1312/10/12/2009|26">
+                Big Data Analytics (BDA) menyediakan peluang berharga untuk optimasi manajemen dan operasi pelayaran maritim, yang mungkin memiliki dampak signifikan pada efisiensi operasional dan keberlanjutan.
+              </p>
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.sciencedirect.com/science/article/pii/S0377221722009274|25">
+                Efek sinergis antara riset operasional dan analitik big data dalam menghijaukan operasi terminal kontainer: Sebuah tinjauan dan arah masa depan.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-8">
+            <div class="card-interactive p-6 bg-primary-50/50 dark:bg-primary-900/20 rounded-xl shadow-md">
+              <div class="flex items-center space-x-4 mb-4">
+                <div class="flex-shrink-0 w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
+                  <i data-lucide="shield" class="w-6 h-6 text-primary-600 dark:text-primary-400"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-primary-700 dark:text-primary-300">Cybersecurity sebagai Prioritas</h3>
+              </div>
+              <p class="text-gray-700 dark:text-gray-300 mb-4" data-ref="https://www.sciencedirect.com/science/article/pii/S0925753520303052|7">
+                Tujuan dari studi ini adalah untuk mengusulkan metode baru untuk penilaian risiko keamanan siber sistem kapal.
+              </p>
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.mdpi.com/2077-1312/9/12/1384|8">
+                Tujuan dari DNVGL-RP-G 496 (2016) dan DNVGL-CP-0231 (2018) adalah membangun ketahanan infrastruktur sistem IT dan OT terhadap berbagai ancaman keamanan siber.
+              </p>
+            </div>
+
+            <div class="card-interactive p-6 bg-accent-50/50 dark:bg-accent-900/20 rounded-xl shadow-md">
+              <div class="flex items-center space-x-4 mb-4">
+                <div class="flex-shrink-0 w-12 h-12 bg-accent-100 dark:bg-accent-900/30 rounded-lg flex items-center justify-center">
+                  <i data-lucide="glasses" class="w-6 h-6 text-accent-600 dark:text-accent-400"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-accent-700 dark:text-accent-300">Augmented Reality untuk Maintenance</h3>
+              </div>
+              <p class="text-gray-700 dark:text-gray-300 mb-4" data-ref="https://link.springer.com/article/10.1186/s41072-025-00210-6|13">
+                Dukungan pemeliharaan dan perbaikan jarak jauh melalui augmented reality dan robotika. Melalui pemeliharaan jarak jauh, banyak layanan, misalnya diagnosis dan perbaikan, dapat dilakukan tanpa kehadiran fisik teknisi di lokasi.
+              </p>
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.tandfonline.com/doi/full/10.1080/00140139.2024.2352733|15">
+                Penelitian kami berusaha mengidentifikasi usabilitas, beban kerja, dan pengalaman pengguna dari tampilan kepala augmented reality (AR-HMD) yang digunakan untuk menyelesaikan beberapa tugas pemeliharaan.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Konektivitas Section -->
+    <section id="konektivitas" class="py-20 bg-primary-50/50 dark:bg-gray-800" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-4xl font-bold mb-8 text-primary-700 dark:text-primary-300">
+          Konektivitas Era 5: 5G dan Starlink
+        </h2>
+
+        <div class="space-y-8">
+          <div class="pl-4 pr-3 py-3 border-l-4 border-primary-500 bg-primary-50/40 dark:bg-primary-900/30 rounded-r-lg">
+            <p class="text-sm font-medium text-primary-900 dark:text-primary-100 leading-relaxed" data-ref="https://www.mdpi.com/2072-4292/12/15/2507|52">
+              <i data-lucide="info" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+              Arsitektur dan fungsionalitas manajemen konektivitas yang diperlukan agar kapal otonom dapat beroperasi secara global mencakup berbagai teknologi radio untuk komunikasi dengan kapal lain, layanan, dan pusat operasi jarak jauh.
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-8 items-start">
+            <div class="space-y-6">
+              <h3 class="text-2xl font-semibold text-primary-700 dark:text-primary-300">5G Cellular Communication</h3>
+              
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.researchgate.net/publication/392872513_5G_Cellular_Communication_for_Maritime_applications|50">
+                Artikel ini menyajikan ulasan ilustratif teknologi seluler 5G dan mendiskusikan kasus penggunaan potensial 5G di domain maritim, sehingga memberikan wawasan tentang bagaimana 5G dapat merevolusi komunikasi maritim.
+              </p>
+
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://onlinelibrary.wiley.com/doi/full/10.1155/jcnc/3350942|5">
+                Paper ini menyajikan ulasan mendalam tentang jaringan Hybrid Satellite-Terrestrial (HSTN) kooperatif dan kognitif, menyoroti teknologi kunci, model sistem, dan metrik kinerja yang penting untuk pengembangan komunikasi maritim.
+              </p>
+
+              <div class="pl-4 pr-3 py-3 border-l-4 border-amber-500 bg-amber-50/40 dark:bg-amber-900/30 rounded-r-lg">
+                <p class="text-sm font-medium text-amber-900 dark:text-amber-100 leading-relaxed" data-ref="https://www.sciencedirect.com/science/article/pii/S2095809925002905|2">
+                  <i data-lucide="alert-triangle" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+                  Prinsip zero-trust dalam jaringan 5G/6G fokus pada tantangan terkait komponen jaringan yang tidak dipercaya dan mengusulkan arsitektur zero-trust cerdas untuk meningkatkan keamanan komunikasi.
+                </p>
+              </div>
+            </div>
+
+            <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+              <h3 class="text-xl font-semibold text-primary-700 dark:text-primary-300 mb-4">Starlink dan Konektivitas Satelit</h3>
+              
+              <div class="space-y-4">
+                <div class="p-4 bg-primary-50 dark:bg-primary-900/20 rounded-lg">
+                  <h4 class="font-semibold text-primary-800 dark:text-primary-200 mb-2">Transmisi Video HD untuk Remote Operation</h4>
+                  <p class="text-sm text-gray-700 dark:text-gray-300" data-ref="https://iopscience.iop.org/article/10.1088/1742-6596/3123/1/012005/pdf|53">
+                    Studi ini memeriksa kelayakan transmisi video HD dari kapal ke Pusat Operasi Jarak Jauh (ROC) menggunakan Starlink dan LTE. Video langsung dari kamera kapal dikirim ke ROC untuk pemantauan dan kontrol jarak jauh.
+                  </p>
+                </div>
+
+                <div class="p-4 bg-accent-50 dark:bg-accent-900/20 rounded-lg">
+                  <h4 class="font-semibold text-accent-800 dark:text-accent-200 mb-2">Konektivitas Global</h4>
+                  <p class="text-sm text-gray-700 dark:text-gray-300" data-ref="https://www.unicef.org/kazakhstan/media/13021/file/Market%20Assessment%20for%20Satellite-Based%20Solutions%20to%20Connect%20Remote%20Rural%20Primary%20&%20Secondary%20Schools%20to%20Broadband%20Internet%20in%20Kazakhstan.pdf.pdf|18">
+                    Menggunakan konstelasi besar ratusan atau ribuan satelit, operator LEO mampu mencapai cakupan luas, bandwidth tinggi, dan tingkat latensi yang rendah, sangat cocok untuk komunikasi maritim global.
+                  </p>
+                </div>
+
+                <div class="p-4 bg-primary-50 dark:bg-primary-900/20 rounded-lg">
+                  <h4 class="font-semibold text-primary-800 dark:text-primary-200 mb-2">Pusat Operasi Jarak Jauh (ROC)</h4>
+                  <p class="text-sm text-gray-700 dark:text-gray-300" data-ref="https://www.sciencedirect.com/science/article/pii/S0029801825027295|51">
+                    Pusat Operasi Jarak Jauh (ROC) adalah lokasi fisik di darat tempat operator jarak jauh mampu merencanakan pelayaran, serta memonitor dan mengontrol AIV (Autonomous Inland Vessels) selama pelayaran mereka.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <h3 class="text-xl font-semibold text-primary-700 dark:text-primary-300 mb-4">Arsitektur Konektivitas Hybrid</h3>
+            <p class="text-gray-700 dark:text-gray-300 mb-4" data-ref="https://www.mdpi.com/2072-4292/12/15/2507|52">
+              Arsitektur konektivitas hybrid menggabungkan teknologi satelit dan terrestrial untuk memastikan komunikasi yang handal dan kontinu di semua kondisi geografis dan cuaca.
+            </p>
+            <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.researchgate.net/publication/343426309_Integrated_Satellite-Terrestrial_Connectivity_for_Autonomous_Ships_Survey_and_Future_Research_Directions|54">
+              Kapal otonom terhubung ke kapal lain, layanan, dan pusat operasi jarak jauh (ROC) menggunakan berbagai teknologi radio yang berbeda, memastikan redundansi dan keandalan komunikasi.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keamanan Siber Section -->
+    <section id="keamanan" class="py-20 bg-white/80 dark:bg-gray-900" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-4xl font-bold mb-8 text-primary-700 dark:text-primary-300">
+          Keamanan Siber dan Arsitektur Zero Trust
+        </h2>
+
+        <div class="space-y-8">
+          <div class="pl-4 pr-3 py-3 border-l-4 border-primary-500 bg-primary-50/40 dark:bg-primary-900/30 rounded-r-lg">
+            <p class="text-sm font-medium text-primary-900 dark:text-primary-100 leading-relaxed" data-ref="https://arxiv.org/html/2508.05707v1|1">
+              <i data-lucide="info" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+              Arsitektur Zero Trust menganalisis skenario keamanan 3GPP 5G Advanced/6G untuk 5G Advanced, memberikan pendekatan komprehensif untuk mengamankan komunikasi maritim di era otonom.
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-8">
+            <div class="space-y-6">
+              <h3 class="text-2xl font-semibold text-primary-700 dark:text-primary-300">Prinsip Zero Trust untuk 5G/6G</h3>
+              
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.sciencedirect.com/science/article/pii/S2095809925002905|2">
+                Prinsip zero-trust dalam jaringan 5G/6G fokus pada tantangan terkait komponen jaringan yang tidak dipercaya dan mengusulkan arsitektur zero-trust cerdas untuk meningkatkan keamanan komunikasi maritim.
+              </p>
+
+              <p class="text-gray-700 dark:text-gray-300" data-ref="https://arxiv.org/html/2508.05707v1|1">
+                Zero Trust Architecture adalah fitur penting yang menganalisis skenario keamanan 3GPP 5G Advanced/6G untuk 5G Advanced, memastikan bahwa semua komunikasi diverifikasi dan diamankan secara menyeluruh.
+              </p>
+
+              <div class="pl-4 pr-3 py-3 border-l-4 border-amber-500 bg-amber-50/40 dark:bg-amber-900/30 rounded-r-lg">
+                <p class="text-sm font-medium text-amber-900 dark:text-amber-100 leading-relaxed" data-ref="https://www.researchgate.net/publication/391170769_A_Survey_of_Cyber_Security_for_Maritime_Autonomous_Surface_Ships_Opportunities_Challenges_and_Future_Directions|83">
+                  <i data-lucide="alert-triangle" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+                  Survei keamanan kapal otonom maritim (MASS) menganalisis tren penelitian keamanan siber pada empat tahap MASS dan memberikan gambaran umum tentang keadaan penelitian saat ini.
+                </p>
+              </div>
+            </div>
+
+            <div class="card-interactive p-6 bg-accent-50/50 dark:bg-accent-900/20 rounded-xl shadow-md">
+              <h3 class="text-xl font-semibold text-accent-700 dark:text-accent-300 mb-4">Tantangan Keamanan Komunikasi Satelit-Terestrial</h3>
+              
+              <div class="space-y-4">
+                <div class="p-4 bg-white/80 dark:bg-gray-800 rounded-lg">
+                  <h4 class="font-semibold text-gray-800 dark:text-gray-200 mb-2">Satellite-Terrestrial Communication</h4>
+                  <p class="text-sm text-gray-700 dark:text-gray-300" data-ref="https://www.researchgate.net/publication/363797560_Security_of_Satellite-Terrestrial_Communications_Challenges_and_Potential_Solutions|4">
+                    Artikel ini mempelajari tantangan keamanan yang ada dalam sistem komunikasi satelit-terestrial dan mendiskusikan solusi potensial untuk tantangan tersebut.
+                  </p>
+                </div>
+
+                <div class="p-4 bg-white/80 dark:bg-gray-800 rounded-lg">
+                  <h4 class="font-semibold text-gray-800 dark:text-gray-200 mb-2">Cybersecurity Monitoring</h4>
+                  <p class="text-sm text-gray-700 dark:text-gray-300" data-ref="https://arxiv.org/html/2503.18173v2|136">
+                    Misalnya, Sistem Deteksi Intrusi berbasis jaringan dan host (IDSs) secara luas diakui sebagai teknologi pemantauan keamanan untuk deteksi ancaman siber secara real-time.
+                  </p>
+                </div>
+
+                <div class="p-4 bg-white/80 dark:bg-gray-800 rounded-lg">
+                  <h4 class="font-semibold text-gray-800 dark:text-gray-200 mb-2">Risk Assessment Methods</h4>
+                  <p class="text-sm text-gray-700 dark:text-gray-300" data-ref="https://www.sciencedirect.com/science/article/pii/S0925753520303052|7">
+                    Metode penilaian risiko keamanan siber sistem kapal mengusulkan pendekatan baru untuk mengevaluasi dan mengelola risiko keamanan dalam sistem kapal cerdas.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-interactive p-6 bg-primary-50/50 dark:bg-primary-900/20 rounded-xl shadow-md">
+            <h3 class="text-xl font-semibold text-primary-700 dark:text-primary-300 mb-4">Standar dan Protokol Keamanan</h3>
+            <p class="text-gray-700 dark:text-gray-300 mb-4" data-ref="https://www.mdpi.com/2077-1312/9/12/1384|8">
+              Tujuan dari DNVGL-RP-G 496 (2016) dan DNVGL-CP-0231 (2018) adalah membangun ketahanan infrastruktur sistem IT dan OT terhadap berbagai ancaman keamanan siber.
+            </p>
+            <p class="text-gray-700 dark:text-gray-300" data-ref="https://www.enisa.europa.eu/sites/default/files/publications/WP2017%20O-1-1-1-1%20Mapping%20of%20OES%20Security%20Requirements%20to%20Specific%20Sectors.pdf|10">
+              Pemetaan persyaratan keamanan untuk OES ke standar sektor tertentu berkontribusi pada pencapaian tingkat keamanan bersama dan konvergen dalam jaringan dan sistem.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kesimpulan Section -->
+    <section id="kesimpulan" class="py-20 bg-accent-50/50 dark:bg-gray-800" data-aos="fade-up">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-4xl font-bold mb-8 text-accent-700 dark:text-accent-300">
+          Kesimpulan dan Prospek Masa Depan
+        </h2>
+
+        <div class="space-y-8">
+          <div class="card-interactive p-8 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+            <h3 class="text-2xl font-semibold text-accent-700 dark:text-accent-300 mb-6">
+              Ringkasan Perbandingan Era 4 vs Era 5
+            </h3>
+            
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="border-b-2 border-accent-300 dark:border-accent-600">
+                    <th class="py-3 px-4 text-accent-700 dark:text-accent-300 font-semibold">Komponen</th>
+                    <th class="py-3 px-4 text-accent-700 dark:text-accent-300 font-semibold">Era 4 (Smart Ships)</th>
+                    <th class="py-3 px-4 text-accent-700 dark:text-accent-300 font-semibold">Era 5 (Autonomous Ships)</th>
+                  </tr>
+                </thead>
+                <tbody class="text-gray-700 dark:text-gray-300">
+                  <tr class="border-b border-gray-200 dark:border-gray-700">
+                    <td class="py-3 px-4 font-medium">IoT Sensors</td>
+                    <td class="py-3 px-4">Sensor distribusi di seluruh kapal untuk pemantauan kondisi</td>
+                    <td class="py-3 px-4">Sensor canggih dengan fusi data untuk persepsi lingkungan</td>
+                  </tr>
+                  <tr class="border-b border-gray-200 dark:border-gray-700">
+                    <td class="py-3 px-4 font-medium">AI/ML</td>
+                    <td class="py-3 px-4">Optimasi operasional dan analitik prediktif</td>
+                    <td class="py-3 px-4">Pengambilan keputusan otonom dan navigasi cerdas</td>
+                  </tr>
+                  <tr class="border-b border-gray-200 dark:border-gray-700">
+                    <td class="py-3 px-4 font-medium">Konektivitas</td>
+                    <td class="py-3 px-4">Cloud connectivity dan komunikasi satelit dasar</td>
+                    <td class="py-3 px-4">5G/Starlink dengan latensi ultra-rendah dan bandwidth tinggi</td>
+                  </tr>
+                  <tr class="border-b border-gray-200 dark:border-gray-700">
+                    <td class="py-3 px-4 font-medium">Keamanan</td>
+                    <td class="py-3 px-4">Cybersecurity sebagai prioritas</td>
+                    <td class="py-3 px-4">Zero Trust Architecture untuk komunikasi 5G/6G</td>
+                  </tr>
+                  <tr class="border-b border-gray-200 dark:border-gray-700">
+                    <td class="py-3 px-4 font-medium">Operasi</td>
+                    <td class="py-3 px-4">Dukungan manusia dengan teknologi cerdas</td>
+                    <td class="py-3 px-4">Minimal crew atau sepenuhnya tidak berawak</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-medium">Maintenance</td>
+                    <td class="py-3 px-4">Augmented Reality untuk dukungan pemeliharaan</td>
+                    <td class="py-3 px-4">Robotika dan AR untuk pemeliharaan jarak jauh</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-8">
+            <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+              <h3 class="text-xl font-semibold text-primary-700 dark:text-primary-300 mb-4 flex items-center">
+                <i data-lucide="trending-up" class="w-6 h-6 mr-3"></i>
+                Prospek Masa Depan
+              </h3>
+              <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+                <li class="flex items-start">
+                  <i data-lucide="circle-check" class="w-5 h-5 text-primary-600 dark:text-primary-400 mr-2 mt-0.5 flex-shrink-0"></i>
+                  <span>Penerapan kapal otonom secara komersial diharapkan mulai tahun 2025-2026</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="circle-check" class="w-5 h-5 text-primary-600 dark:text-primary-400 mr-2 mt-0.5 flex-shrink-0"></i>
+                  <span>Konektivitas 6G dan teknologi AI generasi berikutnya akan mendukung operasi kapal cerdas berikutnya</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="circle-check" class="w-5 h-5 text-primary-600 dark:text-primary-400 mr-2 mt-0.5 flex-shrink-0"></i>
+                  <span>Regulasi internasional untuk kapal otonom sedang dikembangkan oleh IMO</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="circle-check" class="w-5 h-5 text-primary-600 dark:text-primary-400 mr-2 mt-0.5 flex-shrink-0"></i>
+                  <span>Industri maritim bertransisi menuju keberlanjutan dan efisiensi operasional yang lebih tinggi</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card-interactive p-6 bg-white/90 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-md">
+              <h3 class="text-xl font-semibold text-accent-700 dark:text-accent-300 mb-4 flex items-center">
+                <i data-lucide="circle-alert" class="w-6 h-6 mr-3"></i>
+                Tantangan dan Risiko
+              </h3>
+              <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+                <li class="flex items-start">
+                  <i data-lucide="triangle-alert" class="w-5 h-5 text-accent-600 dark:text-accent-400 mr-2 mt-0.5 flex-shrink-0"></i>
+                  <span>Keamanan siber tetap menjadi tantangan utama dalam sistem otonom</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="triangle-alert" class="w-5 h-5 text-accent-600 dark:text-accent-400 mr-2 mt-0.5 flex-shrink-0"></i>
+                  <span>Ketergantungan tinggi pada teknologi komunikasi dan konektivitas</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="triangle-alert" class="w-5 h-5 text-accent-600 dark:text-accent-400 mr-2 mt-0.5 flex-shrink-0"></i>
+                  <span>Perlu pengembangan standar internasional dan regulasi yang jelas</span>
+                </li>
+                <li class="flex items-start">
+                  <i data-lucide="triangle-alert" class="w-5 h-5 text-accent-600 dark:text-accent-400 mr-2 mt-0.5 flex-shrink-0"></i>
+                  <span>Penerimaan industri dan perubahan budaya organisasi menjadi tantangan sosial</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="pl-4 pr-3 py-3 border-l-4 border-primary-500 bg-primary-50/40 dark:bg-primary-900/30 rounded-r-lg">
+            <p class="text-sm font-medium text-primary-900 dark:text-primary-100 leading-relaxed" data-ref="https://www.academia.edu/144096088/A_Strategic_Framework_for_Human_Centric_Maritime_Automation_The_AI_Powered_Digital_Captain|98">
+              <i data-lucide="lightbulb" class="inline-block w-4 h-4 mr-1.5 -mt-0.5"></i>
+              Studi ini menyoroti adopsi AI di industri maritim yang semakin cepat, dengan transisi dari 10-15 tahun menjadi kurang dari satu dekade, menunjukkan percepatan transformasi digital yang luar biasa.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with Immutable Credit -->
+  <footer class="bg-primary-900 dark:bg-gray-950 text-gray-300 py-12 border-t border-primary-700 dark:border-gray-800">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="grid md:grid-cols-3 gap-8">
+        <div>
+          <h3 class="text-xl font-bold text-primary-300 dark:text-primary-400 mb-4">Tentang Penelitian Ini</h3>
+          <p class="text-sm text-gray-400">
+            Analisis komparatif mendalam antara Smart Ships Era 4 dan Autonomous Ships Era 5, fokus pada komponen teknis utama dan evolusi digitalisasi industri maritim.
+          </p>
+        </div>
+        
+        <div>
+          <h3 class="text-xl font-bold text-primary-300 dark:text-primary-400 mb-4">Topik Utama</h3>
+          <ul class="space-y-2 text-sm text-gray-400">
+            <li class="flex items-center"><i data-lucide="chevron-right" class="w-4 h-4 mr-2"></i> IoT Sensors dan AI/ML</li>
+            <li class="flex items-center"><i data-lucide="chevron-right" class="w-4 h-4 mr-2"></i> Konektivitas 5G/Starlink</li>
+            <li class="flex items-center"><i data-lucide="chevron-right" class="w-4 h-4 mr-2"></i> Cybersecurity Zero Trust</li>
+            <li class="flex items-center"><i data-lucide="chevron-right" class="w-4 h-4 mr-2"></i> Remote Operations</li>
+          </ul>
+        </div>
+        
+        <div>
+          <h3 class="text-xl font-bold text-primary-300 dark:text-primary-400 mb-4">Informasi</h3>
+          <p class="text-sm text-gray-400 mb-4">
+            Penelitian ini bersifat eksploratif dan komparatif, dengan fokus pada analisis teknis mendalam terhadap komponen sistem yang secara eksplisit disebutkan dalam ruang lingkup.
+          </p>
+          <p class="text-xs text-gray-500">
+            © 2026 The Maritime Survival Times - Surabaya
+          </p>
+        </div>
+      </div>
+      
+      <div class="mt-8 pt-8 border-t border-primary-800 dark:border-gray-800 text-center immutable-credit">
+        <strong>Website ini selalu dibuat oleh Rafael Sukirno, CE & The Maritime Survival Times – Surabaya, 2026<br>
+        Praktisi Dunia Maritim dengan Pengalaman 28 Tahun</strong>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts Initialization -->
+  <script>
+    // Initialize AOS
+    AOS.init({
+      duration: 800,
+      once: true,
+      offset: 100
+    });
+
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Progress bar functionality
+    window.addEventListener('scroll', () => {
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      document.getElementById('progressBar').style.width = scrolled + '%';
+    });
+
+    // Initialize Preline components after DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(() => {
+        window.HSStaticMethods.autoInit();
+        initCitationSystem();
+      }, 100);
+    });
+
+    // Handle dark mode preference on page load
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.body.classList.add('dark');
+      document.getElementById('sunIcon').style.display = 'block';
+      document.getElementById('moonIcon').style.display = 'none';
+    } else {
+      document.getElementById('sunIcon').style.display = 'none';
+      document.getElementById('moonIcon').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
+
